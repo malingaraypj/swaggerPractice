@@ -1,0 +1,558 @@
+openapi: 3.0.0
+info:
+  title: Student Management API
+  description: API documentation for Courses, Students, Enrollments, Grades, and Dashboard statistics.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local server
+
+paths:
+  # ==========================================
+  # Course Controller
+  # ==========================================
+  /api/course:
+    get:
+      summary: Get all courses
+      tags: [Course]
+      parameters:
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+    post:
+      summary: Create a course
+      tags: [Course]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Course'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+
+  /api/course/{courseId}:
+    get:
+      summary: Get a course by ID
+      tags: [Course]
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+    delete:
+      summary: Delete a course by ID
+      tags: [Course]
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: No Content
+
+  /api/course/search:
+    get:
+      summary: Search courses by keyword
+      tags: [Course]
+      parameters:
+        - name: keyword
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+
+  # ==========================================
+  # Dashboard Controller
+  # ==========================================
+  /api/dashboard/stats:
+    get:
+      summary: Get dashboard statistics
+      tags: [Dashboard]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashBoardDTO'
+
+  # ==========================================
+  # Enrollment Controller
+  # ==========================================
+  /api/enrollments:
+    post:
+      summary: Create an enrollment
+      tags: [Enrollment]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Enrollment'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+    get:
+      summary: Get enrollments
+      tags: [Enrollment]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+
+  /api/enrollments/student/{studentId}:
+    get:
+      summary: Get enrolled courses by student ID
+      tags: [Enrollment]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+
+  /api/enrollments/{enrollmentId}/status:
+    put:
+      summary: Update enrollment status
+      tags: [Enrollment]
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+
+  /api/enrollments/{enrollmentId}:
+    delete:
+      summary: Remove student from course
+      tags: [Enrollment]
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: No Content
+
+  /api/enrollments/course/{courseId}:
+    get:
+      summary: Get enrolled students by course ID
+      tags: [Enrollment]
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+
+  # ==========================================
+  # Grade Controller
+  # ==========================================
+  /api/grades:
+    post:
+      summary: Assign a grade
+      tags: [Grade]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grade'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grade'
+
+  /api/grades/student/{studentId}:
+    get:
+      summary: Get all grades by student ID
+      tags: [Grade]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Grade'
+
+  /api/grades/{gradeId}:
+    put:
+      summary: Update a grade
+      tags: [Grade]
+      parameters:
+        - name: gradeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grade'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grade'
+    delete:
+      summary: Delete a grade
+      tags: [Grade]
+      parameters:
+        - name: gradeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: No Content
+
+  # ==========================================
+  # Student Controller
+  # ==========================================
+  /api/students:
+    get:
+      summary: Get all students
+      tags: [Student]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            default: name
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+    post:
+      summary: Create a student
+      tags: [Student]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Student'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+
+  /api/students/{studentId}:
+    get:
+      summary: Get a student by ID
+      tags: [Student]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+    put:
+      summary: Update a student
+      tags: [Student]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Student'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+    delete:
+      summary: Delete a student
+      tags: [Student]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: No Content
+
+  /api/students/search:
+    get:
+      summary: Search student by email
+      tags: [Student]
+      parameters:
+        - name: search
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+
+  /api/students/{studentId}/transcript:
+    get:
+      summary: Get student transcript
+      tags: [Student]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentTranscriptDTO'
+
+  /api/students/{studentId}/gpa/recalculate:
+    put:
+      summary: Recalculate student GPA
+      tags: [Student]
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+
+components:
+  schemas:
+    Course:
+      type: object
+      properties:
+        courseId:
+          type: integer
+          format: int64
+        courseCode:
+          type: string
+        courseName:
+          type: string
+        credits:
+          type: integer
+          format: int32
+        instructor:
+          type: string
+
+    Student:
+      type: object
+      properties:
+        studentId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+        enrollmentDate:
+          type: string
+          format: date
+        gpa:
+          type: number
+          format: double
+
+    Enrollment:
+      type: object
+      properties:
+        enrollmentId:
+          type: integer
+          format: int64
+        student:
+          $ref: '#/components/schemas/Student'
+        course:
+          $ref: '#/components/schemas/Course'
+        enrollmentDate:
+          type: string
+          format: date
+        status:
+          type: string
+
+    Grade:
+      type: object
+      properties:
+        gradedId:
+          type: integer
+          format: int64
+        enrollment:
+          $ref: '#/components/schemas/Enrollment'
+        score:
+          type: number
+          format: double
+        letterGrade:
+          type: string
+        gradingDate:
+          type: string
+          format: date
+
+    DashBoardDTO:
+      type: object
+      description: Structure was not provided in input; map fields as needed.
+      
+    StudentTranscriptDTO:
+      type: object
+      description: Structure was not provided in input; map fields as needed.
